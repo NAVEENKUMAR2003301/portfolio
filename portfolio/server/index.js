@@ -1,0 +1,47 @@
+import dns from 'node:dns';
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+
+import express from 'express';
+import mongoose from 'mongoose';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import projectsRouter from './routes/projects.js';
+import profileRouter from './routes/profile.js';
+import weatherRouter from './routes/weather.js';
+
+dotenv.config();
+
+const app = express();
+app.use(express.json());
+app.use(
+  cors({
+    origin: process.env.CLIENT_ORIGIN || '*',
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'x-admin-token'],
+  })
+);
+
+app.get('/api/health', (_req, res) => res.json({ ok: true }));
+
+app.use('/api/projects', projectsRouter);
+app.use('/api/profile', profileRouter);
+app.use('/api/weather', weatherRouter);
+
+// global error handler
+app.use((err, _req, res, _next) => {
+  console.error(err);
+  res.status(err.status || 500).json({ error: err.message || 'Server error' });
+});
+
+const PORT = process.env.PORT || 5000;
+
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log('✅ Mongo connected');
+    app.listen(PORT, () => console.log(`🚀 Server on http://localhost:${PORT}`));
+  })
+  .catch((e) => {
+    console.error('❌ Mongo connection failed:', e.message);
+    process.exit(1);
+  });

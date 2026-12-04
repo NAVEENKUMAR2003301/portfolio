@@ -1,0 +1,24 @@
+# ── Environment files ──
+.env
+.env.*
+!.env.example
+
+# ── Node ──
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── Build output ──
+dist/
+build/
+.vite/
+
+# ── Editor / OS ──
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ── Logs ──
+*.log
