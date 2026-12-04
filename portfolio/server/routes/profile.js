@@ -1,10 +1,9 @@
 import { Router } from 'express';
 import Profile from '../models/Profile.js';
-import { requireAdmin } from '../middleware/auth.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
-// GET public profile
 router.get('/', async (_req, res, next) => {
   try {
     const profile = await Profile.findOne();
@@ -13,8 +12,7 @@ router.get('/', async (_req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// PUT (admin) – upsert single profile
-router.put('/', requireAdmin, async (req, res, next) => {
+router.put('/', requireAuth, async (req, res, next) => {
   try {
     const profile = await Profile.findOneAndUpdate(
       {},

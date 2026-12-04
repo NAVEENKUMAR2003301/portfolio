@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 
 const EMPTY = {
@@ -12,22 +13,32 @@ const EMPTY = {
 };
 
 export default function Admin() {
-  const [token, setToken] = useState(localStorage.getItem('adminToken') || '');
+  const [checking, setChecking] = useState(true);
+  const [me, setMe] = useState(null);
   const [projects, setProjects] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [msg, setMsg] = useState('');
+  const navigate = useNavigate();
 
-  const load = async () => {
+  // Guard: verify session on mount
+  useEffect(() => {
+    (async () => {
+      try {
+        const user = await api.me();
+        setMe(user);
+        setProjects(await api.getProjects());
+      } catch {
+        navigate('/login');
+      } finally {
+        setChecking(false);
+      }
+    })();
+  }, [navigate]);
+
+  const refresh = async () => {
     try {
       setProjects(await api.getProjects());
     } catch (e) { setMsg(e.message); }
-  };
-
-  useEffect(() => { load(); }, []);
-
-  const saveToken = () => {
-    localStorage.setItem('adminToken', token);
-    setMsg('Token saved');
   };
 
   const submit = async (e) => {
@@ -39,9 +50,9 @@ export default function Admin() {
         tech: form.tech.split(',').map((s) => s.trim()).filter(Boolean),
         order: Number(form.order) || 0,
       };
-      await api.createProject(payload, token);
+      await api.createProject(payload);
       setForm(EMPTY);
-      await load();
+      await refresh();
       setMsg('Project added ✅');
     } catch (e) { setMsg(e.message); }
   };
@@ -49,29 +60,32 @@ export default function Admin() {
   const remove = async (id) => {
     if (!confirm('Delete this project?')) return;
     try {
-      await api.deleteProject(id, token);
-      await load();
+      await api.deleteProject(id);
+      await refresh();
       setMsg('Deleted');
     } catch (e) { setMsg(e.message); }
   };
 
+  const logout = async () => {
+    try { await api.logout(); } catch {}
+    navigate('/login');
+  };
+
+  if (checking) return <p className="p-6 text-sm">Checking session…</p>;
+
   return (
     <main className="mx-auto max-w-3xl p-6">
-      <h1 className="text-2xl font-bold">Admin Panel</h1>
-
-      <div className="mt-4 flex gap-2">
-        <input
-          className="flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm"
-          placeholder="Admin token"
-          value={token}
-          onChange={(e) => setToken(e.target.value)}
-        />
-        <button onClick={saveToken} className="rounded-lg bg-[var(--color-accent)] px-4 py-2 text-sm text-white">
-          Save
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Admin Panel</h1>
+          <p className="text-xs text-[var(--color-muted)]">Signed in as {me?.email}</p>
+        </div>
+        <button onClick={logout} className="rounded-lg border border-[var(--color-border)] px-3 py-1.5 text-sm">
+          Logout
         </button>
       </div>
 
-      {msg && <p className="mt-2 text-sm text-[var(--color-accent)]">{msg}</p>}
+      {msg && <p className="mt-3 text-sm text-[var(--color-accent)]">{msg}</p>}
 
       <form onSubmit={submit} className="mt-6 space-y-3">
         <input
