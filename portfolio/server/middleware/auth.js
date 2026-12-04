@@ -6,7 +6,7 @@ export const requireAuth = (req, res, next) => {
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    req.admin = payload; // { email, id }
+    req.admin = payload;
     next();
   } catch {
     return res.status(401).json({ error: 'Invalid or expired session' });
