@@ -14,12 +14,16 @@ import weatherRouter from './routes/weather.js';
 dotenv.config();
 
 const app = express();
+
+// Trust Render's reverse proxy so secure cookies work over HTTPS
+app.set('trust proxy', 1);
+
 app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
     origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
-    credentials: true, // ← REQUIRED for cookies
+    credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
   })
 );

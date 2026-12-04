@@ -2,7 +2,7 @@ const BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 async function request(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, {
-    credentials: 'include', // ← send cookies
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options,
   });
