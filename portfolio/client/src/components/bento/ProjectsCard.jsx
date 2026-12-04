@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 const CARD_COLORS = [
   'from-violet-500/15 to-cyan-500/15 border-violet-500/30',
   'from-amber-500/15 to-pink-500/15 border-amber-500/30',
@@ -6,25 +8,28 @@ const CARD_COLORS = [
 ];
 
 export default function ProjectsCard({ projects = [], onOpen }) {
+  const [showAll, setShowAll] = useState(false);
   const featured = projects.filter((p) => p.featured).slice(0, 3);
-  const show = featured.length ? featured : projects.slice(0, 3);
+  const preview = featured.length ? featured : projects.slice(0, 3);
+
+  const visible = showAll ? projects : preview;
 
   return (
     <section className="bento-card col-span-2 flex flex-col p-5 md:col-span-4 lg:col-span-3">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--color-muted)]">
-          Featured Projects
+          {showAll ? 'All Projects' : 'Featured Projects'}
         </h2>
-        <a
-          href="#projects"
+        <button
+          onClick={() => setShowAll((v) => !v)}
           className="text-xs font-medium text-[var(--color-accent)] hover:underline"
         >
-          View all →
-        </a>
+          {showAll ? '← Show less' : `View all (${projects.length}) →`}
+        </button>
       </div>
 
-      <div className="mt-3 space-y-3">
-        {show.map((p, i) => (
+      <div className={`mt-3 space-y-3 ${showAll ? 'max-h-80 overflow-y-auto pr-1' : ''}`}>
+        {visible.map((p, i) => (
           <button
             key={p._id}
             onClick={() => onOpen(p)}
@@ -32,7 +37,6 @@ export default function ProjectsCard({ projects = [], onOpen }) {
               CARD_COLORS[i % CARD_COLORS.length]
             }`}
           >
-            {/* Shine sweep that runs across on hover */}
             <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
 
             <div className="relative flex items-start justify-between gap-2">
@@ -49,7 +53,7 @@ export default function ProjectsCard({ projects = [], onOpen }) {
           </button>
         ))}
 
-        {show.length === 0 && (
+        {visible.length === 0 && (
           <p className="text-sm text-[var(--color-muted)]">No projects yet.</p>
         )}
       </div>

@@ -9,22 +9,31 @@ const router = Router();
 const COOKIE_OPTS = {
   httpOnly: true,
   sameSite: 'lax',
-  secure: process.env.NODE_ENV === 'production', // HTTPS only in prod
-  maxAge: 7 * 24 * 60 * 60 * 1000,               // 7 days
+  secure: process.env.NODE_ENV === 'production',
+  maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
 // POST /api/auth/login
 router.post('/login', async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password)
+    if (!email || !password) {
       return res.status(400).json({ error: 'Email and password required' });
+    }
+
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({ error: 'Server misconfigured: JWT_SECRET missing' });
+    }
 
     const admin = await Admin.findOne({ email: email.toLowerCase() });
-    if (!admin) return res.status(401).json({ error: 'Invalid credentials' });
+    if (!admin) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
 
     const ok = await bcrypt.compare(password, admin.passwordHash);
-    if (!ok) return res.status(401).json({ error: 'Invalid credentials' });
+    if (!ok) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
 
     const token = jwt.sign(
       { id: admin._id, email: admin.email },
@@ -34,7 +43,9 @@ router.post('/login', async (req, res, next) => {
 
     res.cookie('token', token, COOKIE_OPTS);
     res.json({ ok: true, email: admin.email });
-  } catch (e) { next(e); }
+  } catch (e) {
+    next(e);
+  }
 });
 
 // POST /api/auth/logout
@@ -43,7 +54,7 @@ router.post('/logout', (_req, res) => {
   res.json({ ok: true });
 });
 
-// GET /api/auth/me  — check if still logged in
+// GET /api/auth/me
 router.get('/me', requireAuth, (req, res) => {
   res.json({ email: req.admin.email });
 });
