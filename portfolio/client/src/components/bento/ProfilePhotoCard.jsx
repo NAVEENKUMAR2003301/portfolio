@@ -3,33 +3,32 @@ export default function ProfilePhotoCard({ profile }) {
 
   return (
     <section className="bento-card col-span-2 flex flex-col items-center justify-center gap-4 p-6 md:col-span-2 lg:col-span-2">
-      {/* Animated gradient ring wrapper */}
+      {/* Ring container — fixed size, padding defines ring thickness */}
       <div className="relative h-40 w-40 shrink-0">
-        {/* Rotating conic-gradient ring */}
+        {/* Rotating conic gradient (this IS the ring) */}
         <div
           className="absolute inset-0 rounded-full animate-spin-slow"
           style={{
             background:
               'conic-gradient(from 0deg, #7c3aed, #06b6d4, #f59e0b, #ec4899, #7c3aed)',
-            filter: 'blur(1px)',
           }}
         />
-        {/* Inner mask so only the ring shows */}
-        <div className="absolute inset-[3px] rounded-full bg-[var(--color-surface)]" />
-        {/* Photo */}
+
+        {/* Photo sits ON TOP, inset by ring thickness (4px) */}
         <img
           src={imageSrc}
           alt={profile?.name || 'Profile'}
-          className="absolute inset-[6px] rounded-full object-cover"
+          className="absolute inset-1 rounded-full border-2 border-[var(--color-surface)] object-cover"
+          style={{ width: 'calc(100% - 8px)', height: 'calc(100% - 8px)' }}
           onError={(e) => {
-            // Graceful fallback: initials instead of broken image
             e.currentTarget.style.display = 'none';
             e.currentTarget.nextSibling.style.display = 'flex';
           }}
         />
+
         {/* Initials fallback (hidden by default) */}
         <div
-          className="absolute inset-[6px] hidden items-center justify-center rounded-full bg-[var(--color-accent)] text-4xl font-bold text-white"
+          className="absolute inset-1 hidden items-center justify-center rounded-full border-2 border-[var(--color-surface)] bg-[var(--color-accent)] text-4xl font-bold text-white"
           style={{ display: 'none' }}
         >
           {(profile?.name || 'NV')
