@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import BentoGrid from '../components/bento/BentoGrid';
+import ProfilePhotoCard from '../components/bento/ProfilePhotoCard';
 import HeroCard from '../components/bento/HeroCard';
 import StatsCard from '../components/bento/StatsCard';
 import WeatherCard from '../components/bento/WeatherCard';
@@ -54,6 +55,7 @@ export default function Home() {
       )}
 
       <BentoGrid>
+        <ProfilePhotoCard profile={profile} />
         <HeroCard profile={profile} />
         <StatsCard profile={profile} />
         <WeatherCard />
