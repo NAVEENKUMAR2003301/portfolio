@@ -3,7 +3,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import Home from './pages/Home';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
-
+ 
 export default function App() {
   return (
     <ThemeProvider>
