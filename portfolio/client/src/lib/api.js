@@ -33,7 +33,7 @@ async function request(path, options = {}) {
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     if (res.status === 401) {
-      clearToken(); // token expired or invalid — force re-login
+      clearToken();
     }
     throw new Error(err.error || `Request failed: ${res.status}`);
   }
