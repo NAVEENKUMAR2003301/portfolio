@@ -20,7 +20,6 @@ export default function Admin() {
   const [msg, setMsg] = useState('');
   const navigate = useNavigate();
 
-  // Guard: verify session on mount
   useEffect(() => {
     (async () => {
       try {
@@ -67,7 +66,7 @@ export default function Admin() {
   };
 
   const logout = async () => {
-    try { await api.logout(); } catch {}
+    await api.logout();
     navigate('/login');
   };
 

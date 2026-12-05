@@ -6,14 +6,6 @@ import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
-const COOKIE_OPTS = {
-  httpOnly: true,
-  sameSite: 'none',
-  secure: true,
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-  path: '/',
-};
-
 // POST /api/auth/login
 router.post('/login', async (req, res, next) => {
   try {
@@ -42,20 +34,19 @@ router.post('/login', async (req, res, next) => {
       { expiresIn: '7d' }
     );
 
-    res.cookie('token', token, COOKIE_OPTS);
-    res.json({ ok: true, email: admin.email });
+    // Return token in the JSON body — frontend stores it
+    res.json({ ok: true, token, email: admin.email });
   } catch (e) {
     next(e);
   }
 });
 
-// POST /api/auth/logout
+// POST /api/auth/logout (frontend just deletes the token, but keep endpoint for symmetry)
 router.post('/logout', (_req, res) => {
-  res.clearCookie('token', { ...COOKIE_OPTS, maxAge: 0 });
   res.json({ ok: true });
 });
 
-// GET /api/auth/me
+// GET /api/auth/me — reads token from Authorization header
 router.get('/me', requireAuth, (req, res) => {
   res.json({ email: req.admin.email });
 });
