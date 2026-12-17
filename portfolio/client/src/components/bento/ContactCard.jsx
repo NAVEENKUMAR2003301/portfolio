@@ -2,6 +2,7 @@ export default function ContactCard({ profile }) {
   const email = profile?.email;
   const github = profile?.socials?.github;
   const linkedin = profile?.socials?.linkedin;
+  const whatsapp = "916383366774"; // country code + number, no + or spaces
 
   return (
     <section className="bento-card col-span-2 flex flex-col justify-between p-5 lg:col-span-2">
@@ -12,6 +13,16 @@ export default function ContactCard({ profile }) {
         {email && (
           <a href={`mailto:${email}`} className="block text-[var(--color-accent)] hover:underline">
             ✉️ {email}
+          </a>
+        )}
+        {whatsapp && (
+          <a
+            href={`https://wa.me/${whatsapp}`}
+            target="_blank"
+            rel="noreferrer"
+            className="block hover:underline"
+          >
+            💬 WhatsApp
           </a>
         )}
         {github && (
