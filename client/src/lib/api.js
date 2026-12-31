@@ -62,6 +62,8 @@ export const api = {
   me: () => request('/auth/me'),
 
   // admin (protected)
+  updateProfile: (data) =>
+    request('/profile', { method: 'PUT', body: JSON.stringify(data) }),
   createProject: (data) =>
     request('/projects', { method: 'POST', body: JSON.stringify(data) }),
   updateProject: (id, data) =>

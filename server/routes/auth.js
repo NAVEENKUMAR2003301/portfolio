@@ -6,8 +6,20 @@ import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
+// Allow 8 login tries per IP every 15 minutes
+const attempts = new Map();
+const limitLogin = (req, res, next) => {
+  const now = Date.now();
+  let a = attempts.get(req.ip);
+  if (!a || now > a.until) a = { count: 0, until: now + 15 * 60 * 1000 };
+  a.count += 1;
+  attempts.set(req.ip, a);
+  if (a.count > 8) return res.status(429).json({ error: 'Too many attempts. Try again later.' });
+  next();
+};
+
 // POST /api/auth/login
-router.post('/login', async (req, res, next) => {
+router.post('/login', limitLogin, async (req, res, next) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {

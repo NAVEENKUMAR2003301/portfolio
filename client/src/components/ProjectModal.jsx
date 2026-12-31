@@ -1,62 +1,36 @@
+import { useEffect } from 'react';
+import { withHttps } from '../lib/url';
+
 export default function ProjectModal({ project, onClose }) {
+  useEffect(() => {
+    if (!project) return;
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [project, onClose]);
+
   if (!project) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-lg rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between">
+    <div className="sheet-back" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={project.title}
+        onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-3">
           <h3 className="text-xl font-bold">{project.title}</h3>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="text-2xl leading-none"
-          >
-            ×
-          </button>
+          <button onClick={onClose} aria-label="Close" className="icon-btn">×</button>
         </div>
-
-        <p className="mt-3 text-sm text-[var(--color-muted)]">
-          {project.description}
-        </p>
-
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {project.tech?.map((t) => (
-            <span
-              key={t}
-              className="rounded-full border border-[var(--color-border)] px-2 py-0.5 text-xs"
-            >
-              {t}
-            </span>
-          ))}
+        {project.image && <img className="mt-4 w-full rounded-xl" src={project.image} alt="" />}
+        <p className="muted mt-3 text-sm">{project.description}</p>
+        <div className="chips mt-4">
+          {project.tech?.map((t) => <span key={t}>{t}</span>)}
         </div>
-
         <div className="mt-5 flex gap-3">
-          {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-lg bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-white"
-            >
-              Live Demo
-            </a>
-          )}
-          {project.githubUrl && (
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm font-medium"
-            >
-              Source
-            </a>
-          )}
+          {project.liveUrl && <a className="btn primary" href={withHttps(project.liveUrl)} target="_blank" rel="noreferrer">Live demo</a>}
+          {project.githubUrl && <a className="btn" href={withHttps(project.githubUrl)} target="_blank" rel="noreferrer">Source</a>}
         </div>
       </div>
     </div>
