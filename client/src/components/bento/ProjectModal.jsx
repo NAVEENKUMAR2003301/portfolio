@@ -29,7 +29,7 @@ export default function ProjectModal({ project, onClose }) {
               rel="noreferrer"
               className="rounded-lg bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-white"
             >
-              Live Demo
+              Live demo
             </a>
           )}
           {project.githubUrl && (
